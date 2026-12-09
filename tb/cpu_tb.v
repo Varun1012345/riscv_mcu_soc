@@ -8,38 +8,34 @@ module cpu_tb;
     initial clk = 0;
     always #5 clk = ~clk;
 
-    // Compare one register with the expected value
     task check(input [4:0] r, input [31:0] expected);
         begin
             if (dut.u_regfile.regs[r] !== expected) begin
-                $display("FAIL x%0d = %0d, expected %0d", r, dut.u_regfile.regs[r], expected);
+                $display("FAIL x%0d = %h, expected %h", r, dut.u_regfile.regs[r], expected);
                 errors = errors + 1;
             end else
-                $display("ok   x%0d = %0d", r, dut.u_regfile.regs[r]);
+                $display("ok   x%0d = %h", r, dut.u_regfile.regs[r]);
         end
     endtask
 
     initial begin
         errors = 0;
         rst = 1;
-        dut.u_regfile.regs[1] = 32'd10;   // x1 = 10
-        dut.u_regfile.regs[2] = 32'd3;    // x2 = 3
-
-        @(posedge clk); #1 rst = 0;       // PC is now 0
-        repeat (8) @(posedge clk);        // run 8 instructions
+        @(posedge clk); #1 rst = 0;
+        repeat (12) @(posedge clk);
         #1;
 
-        check(3, 13);   // add
-        check(4, 7);    // sub
-        check(5, 2);    // and
-        check(6, 11);   // or
-        check(7, 9);    // xor
-        check(8, 1);    // slt
-        check(9, 24);   // sll
-        if (dut.u_regfile.rd1 !== 32'bx && dut.u_alu.result === 32'bx)
-            ; // nothing, just keeps the simulator quiet
-        // x0 must still read as 0
-        if (dut.u_regfile.rd1 === dut.u_regfile.rd1) begin end
+        check(1,  32'd10);
+        check(2,  32'd3);
+        check(3,  32'd13);
+        check(4,  32'd7);
+        check(5,  32'hFFFFFFFD);
+        check(6,  32'd1);
+        check(7,  32'hFFFFFFFE);
+        check(8,  32'd15);
+        check(9,  32'd2);
+        check(10, 32'd1024);
+        check(11, 32'd0);
 
         if (errors == 0) $display("RESULT: PASS");
         else             $display("RESULT: FAIL (%0d errors)", errors);

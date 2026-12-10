@@ -86,6 +86,4 @@ Waveform of `cpu_tb`: the PC steps by 4, each instruction is decoded, and `alu_r
 5. C firmware compiled with RISC-V GCC: "Hello" over UART and an SPI transfer
 6. RTL-to-GDSII on SKY130 with LibreLane
 
-## How this was built
 
-I write the RTL myself, one block at a time, with an AI tutor explaining concepts and reviewing my code. The testbenches were written with AI assistance; I ran them, debugged the failures they found and extended them.

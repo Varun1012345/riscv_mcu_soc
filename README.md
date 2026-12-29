@@ -2,7 +2,10 @@
 
 A RISC-V microcontroller built from scratch in Verilog. The goal is a complete small SoC: my own RV32I CPU running C code compiled with GCC, with UART, GPIO, timer and my [SPI master](https://github.com/Varun1012345/spi-master) on an APB bus, taken through RTL-to-GDSII on SKY130.
 
-**Current status:** single-cycle RV32I CPU, **19 of 37 base instructions working** (all register and immediate arithmetic), each block verified in simulation.
+**Current status:** single-cycle RV32I CPU, **all 37 base instructions** pass a
+self-checking program-level testbench (loads/stores of all sizes, all six branches,
+loops, function calls with jal/jalr, lui/auipc). Next: fence/ecall/ebreak and the
+official riscv-arch-test suite.
 
 ## Architecture (current)
 
@@ -31,10 +34,10 @@ Every instruction completes in one clock cycle. The PC, register file and (later
 |---|---|---|
 | Register arithmetic (R-type) | `add` `sub` `sll` `slt` `sltu` `xor` `srl` `sra` `or` `and` | Working |
 | Immediate arithmetic (I-type) | `addi` `slti` `sltiu` `xori` `ori` `andi` `slli` `srli` `srai` | Working |
-| Loads and stores | `lb` `lh` `lw` `lbu` `lhu` `sb` `sh` `sw` | Next |
-| Branches | `beq` `bne` `blt` `bge` `bltu` `bgeu` | Planned |
-| Jumps and upper immediates | `jal` `jalr` `lui` `auipc` | Planned |
-| System | `fence` `ecall` `ebreak` | Planned |
+| Loads and stores | `lb` `lh` `lw` `lbu` `lhu` `sb` `sh` `sw` | Working |
+| Branches | `beq` `bne` `blt` `bge` `bltu` `bgeu` | Working |
+| Jumps and upper immediates | `jal` `jalr` `lui` `auipc` | Working |
+| System | `fence` `ecall` `ebreak` | Next |
 
 ## Design notes
 
@@ -56,6 +59,8 @@ Every instruction completes in one clock cycle. The PC, register file and (later
 | `rtl/imm_gen.v` | Immediate generator (I-type so far) |
 | `rtl/control.v` | Control unit: `reg_write`, `alu_src`, `alu_op` |
 | `rtl/program.mem` | Test program (12 instructions) |
+| `rtl/dmem.v` | Data memory with byte and halfword access (byte enables) |
+| `rtl/branch_cmp.v` | Branch comparator: equal, signed and unsigned compares |
 | `tb/*_tb.v` | Self-checking testbench for each block and for the CPU |
 
 ## Verification
